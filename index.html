@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хронолит · демо</title>
+<style>
+body{background:#ede8da;color:#222017;margin:0;padding:2em 1em;font:1rem Georgia,serif}
+main{max-width:45rem;margin:auto}.card{background:#fffdf5;border:3px double #595142;padding:2rem;text-align:center}
+time{font-size:clamp(2rem,9vw,4rem)}blockquote{font-size:clamp(1.25rem,4vw,2.1rem);margin:1.5em 0}
+small{display:block;color:#574c41}label,button{margin-right:.6em}button,input{font:inherit}p{line-height:1.5}
+</style>
+<main>
+<h1>Хронолит</h1><p>Часы, которые показывают время литературной строкой. В стандартном демо примеры написаны специально для проекта и не являются цитатами.</p>
+<section class="card" aria-live="polite">
+<time id="clock">--:--</time><blockquote id="line">Загрузка…</blockquote><small id="source"></small>
+</section>
+<p><label>Выбрать минуту <input id="minute" type="time"></label><button id="now">Сейчас</button></p>
+<p>В демо попробуйте 07:30, 14:00 и 20:05.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let override = '', request = 0;
+async function refresh() {
+  const id = ++request;
+  try {
+    const response = await fetch('/api/card' + (override ? '?at='+encodeURIComponent(override) : ''));
+    if (!response.ok) throw Error('bad response');
+    const card = await response.json();
+    if (id !== request) return;
+    el('clock').textContent=card.time;
+    el('line').textContent=card.text;
+    el('source').textContent=card.source;
+  } catch {
+    if (id === request) el('source').textContent='Не удалось получить карточку.';
+  }
+}
+el('minute').onchange=()=>{override=el('minute').value;refresh()};
+el('now').onclick=()=>{override='';el('minute').value='';refresh()};
+refresh();setInterval(()=>{if(!override)refresh()},3000);
+</script>
+</html>
